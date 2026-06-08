@@ -9,7 +9,56 @@ InsightGPT is an intelligent document-based chatbot that answers questions by re
 Traditional LLMs can hallucinate or provide outdated information. This project solves this by implementing RAG—the model only answers based on document content, eliminating hallucinations and ensuring accuracy.
 
 ## Architecture
+## System Architecture
 
+### RAG Pipeline Flow
+
+The system implements a complete Retrieval-Augmented Generation pipeline:
+
+```
+INPUT LAYER
+├─ Document Upload (Text/PDF)
+│  ├─ Load document content
+│  ├─ Extract text
+│  └─ Store for processing
+
+PROCESSING LAYER
+├─ Text Chunking
+│  ├─ RecursiveCharacterTextSplitter
+│  ├─ Chunk size: 1000 characters
+│  └─ Overlap: 200 characters
+│
+├─ Embedding Generation
+│  ├─ Model: Sentence Transformers (all-MiniLM-L6-v2)
+│  ├─ Convert chunks to vectors
+│  └─ Create semantic representations
+│
+└─ Vector Storage
+   ├─ FAISS Vector Database
+   ├─ Index creation
+   └─ Persistent storage
+
+RETRIEVAL LAYER
+├─ User Query Input
+├─ Query Embedding (same model as chunks)
+├─ Similarity Search in FAISS
+├─ Retrieve top-k chunks (k=3 or k=5)
+└─ Rank by relevance
+
+GENERATION LAYER
+├─ LangChain RetrievalQA Chain
+├─ Combine retrieved chunks with query
+├─ Format prompt with context
+├─ Send to LLM (FLAN-T5)
+└─ Generate context-grounded answer
+
+OUTPUT LAYER
+├─ Answer Generation
+├─ Quality Check
+├─ Format Response
+├─ Gradio Web Interface
+└─ Display to User
+```
 
 ## Key Features
 
